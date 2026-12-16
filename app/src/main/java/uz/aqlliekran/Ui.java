@@ -39,7 +39,7 @@ public final class Ui {
 
     public static TextView text(Context c, String s, float sp, boolean bold, int color) {
         TextView t = new TextView(c);
-        t.setText(s);
+        t.setText(L.t(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
@@ -58,7 +58,7 @@ public final class Ui {
 
     public static Button button(Context c, String s, int color, float sp) {
         Button b = new Button(c);
-        b.setText(s);
+        b.setText(L.t(s));
         b.setAllCaps(false);
         b.setTextColor(Color.WHITE);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
@@ -74,7 +74,7 @@ public final class Ui {
 
     public static EditText pinField(Context c, String hint) {
         EditText e = new EditText(c);
-        e.setHint(hint);
+        e.setHint(L.t(hint));
         e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         e.setGravity(Gravity.CENTER);
         e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);

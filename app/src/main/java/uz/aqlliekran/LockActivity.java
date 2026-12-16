@@ -37,6 +37,7 @@ public class LockActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = new Prefs(this);
+        L.init(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         ScrollView scroll = new ScrollView(this);
@@ -65,11 +66,12 @@ public class LockActivity extends Activity {
     @Override
     public void onBackPressed() {
         // Orqaga tugmasi ishlamaydi — avval savollarga javob berish kerak.
-        Toast.makeText(this, "Avval savollarga javob ber 🙂", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, L.t("Avval savollarga javob ber 🙂"), Toast.LENGTH_SHORT).show();
     }
 
     private void startQuiz() {
-        questions = QuestionGenerator.generate(prefs.subject(), prefs.qCount(), new Random());
+        questions = QuestionGenerator.generate(prefs.useMath(), prefs.useLogic(), prefs.useRus(),
+                prefs.level(), prefs.qCount(), new Random());
         index = 0;
         correctCount = 0;
         busy = false;
@@ -112,7 +114,8 @@ public class LockActivity extends Activity {
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 root.addView(row);
             }
-            Button b = Ui.button(this, q.options[i], Ui.OPTION, 26);
+            int len = q.options[i].length();
+            Button b = Ui.button(this, q.options[i], Ui.OPTION, len <= 9 ? 26 : (len <= 16 ? 20 : 16));
             b.setMinHeight(Ui.dp(this, 76));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
@@ -203,22 +206,22 @@ public class LockActivity extends Activity {
     private void askParentPin() {
         final EditText pin = Ui.pinField(this, "PIN kod");
         new AlertDialog.Builder(this)
-                .setTitle("Ota-ona: qulfni ochish")
+                .setTitle(L.t("Ota-ona: qulfni ochish"))
                 .setView(pin)
-                .setPositiveButton("Ochish", new DialogInterface.OnClickListener() {
+                .setPositiveButton(L.t("Ochish"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         if (pin.getText().toString().equals(prefs.pin()) && !prefs.pin().isEmpty()) {
                             prefs.grantBonus();
                             Toast.makeText(LockActivity.this,
-                                    prefs.bonusMin() + " daqiqa ruxsat berildi", Toast.LENGTH_SHORT).show();
+                                    L.t(prefs.bonusMin() + " daqiqa ruxsat berildi"), Toast.LENGTH_SHORT).show();
                             finish();
                         } else {
-                            Toast.makeText(LockActivity.this, "PIN noto'g'ri", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(LockActivity.this, L.t("PIN noto'g'ri"), Toast.LENGTH_SHORT).show();
                         }
                     }
                 })
-                .setNegativeButton("Bekor", null)
+                .setNegativeButton(L.t("Bekor"), null)
                 .show();
     }
 }

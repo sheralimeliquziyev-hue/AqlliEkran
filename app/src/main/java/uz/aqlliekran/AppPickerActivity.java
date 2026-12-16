@@ -53,6 +53,7 @@ public class AppPickerActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = new Prefs(this);
+        L.init(this);
         selected = prefs.targets();
 
         LinearLayout root = Ui.column(this, 12);
@@ -60,7 +61,7 @@ public class AppPickerActivity extends Activity {
         header = Ui.text(this, "Yuklanmoqda…", 18, true, Color.BLACK);
         root.addView(header);
         root.addView(Ui.text(this,
-                "Belgilangan ilovalar nazorat vaqtida hisoblanadi (YouTube, Instagram, Facebook, TikTok, o'yinlar va h.k.).",
+                "Belgilangan ilovalar nazorat vaqtida hisoblanadi (⟪YouTube, Instagram, Facebook, TikTok⟫, o'yinlar va h.k.).",
                 14, false, Ui.GRAY));
 
         ListView list = new ListView(this);
@@ -144,7 +145,7 @@ public class AppPickerActivity extends Activity {
     private void save() {
         prefs.setTargets(selected);
         prefs.setTargetsChosen();
-        header.setText("Tanlangan: " + selected.size() + " ta ilova");
+        header.setText(L.t("Tanlangan: " + selected.size() + " ta ilova"));
     }
 
     private void loadApps() {

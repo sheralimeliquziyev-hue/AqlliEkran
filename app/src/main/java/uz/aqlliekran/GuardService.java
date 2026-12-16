@@ -101,7 +101,8 @@ public class GuardService extends AccessibilityService {
         int rem = prefs.remainingSec() - 1;
         prefs.setRemainingSec(Math.max(rem, 0));
         if (rem == 60) {
-            Toast.makeText(this, "⏰ 1 daqiqa qoldi!", Toast.LENGTH_LONG).show();
+            L.init(this);
+            Toast.makeText(this, L.t("⏰ 1 daqiqa qoldi!"), Toast.LENGTH_LONG).show();
         }
         if (rem <= 0) {
             prefs.setLocked(true);

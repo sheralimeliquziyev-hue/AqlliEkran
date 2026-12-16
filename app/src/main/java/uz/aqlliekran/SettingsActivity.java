@@ -36,6 +36,7 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         prefs = new Prefs(this);
+        L.init(this);
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Ui.LIGHT);
         root = Ui.column(this, 16);
@@ -52,6 +53,47 @@ public class SettingsActivity extends Activity {
             return;
         }
         build();
+        if (!prefs.levelChosen()) chooseLevel();
+    }
+
+    private void chooseLevel() {
+        String[] items = new String[QuestionGenerator.LEVEL_NAMES.length];
+        for (int i = 0; i < items.length; i++) {
+            items[i] = L.t(QuestionGenerator.LEVEL_NAMES[i] + "\n   " + QuestionGenerator.LEVEL_HINTS[i]);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(L.t("👧 Bolangiz necha yoshda? (savollar darajasi)"))
+                .setSingleChoiceItems(items, prefs.level() - 1, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        prefs.setLevel(which + 1);
+                        d.dismiss();
+                        build();
+                    }
+                })
+                .setNegativeButton(L.t("Bekor"), null)
+                .show();
+    }
+
+    private CheckBox check(String text, final String key, boolean value) {
+        CheckBox cb = new CheckBox(this);
+        cb.setText(L.t(text));
+        cb.setTextSize(16);
+        cb.setChecked(value);
+        cb.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton b, boolean checked) {
+                prefs.putBool(key, checked);
+                if (!prefs.useMath() && !prefs.useLogic() && !prefs.useRus()) {
+                    prefs.putBool(key, true);
+                    b.setChecked(true);
+                    Toast.makeText(SettingsActivity.this, L.t("Kamida bitta tur tanlangan bo'lishi kerak"),
+                            Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        root.addView(cb);
+        return cb;
     }
 
     public static boolean isServiceOn(Context c) {
@@ -130,7 +172,7 @@ public class SettingsActivity extends Activity {
                             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                                     Uri.parse("package:" + getPackageName())));
                         } catch (Exception e) {
-                            Toast.makeText(SettingsActivity.this, "Ochib bo'lmadi", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(SettingsActivity.this, L.t("Ochib bo'lmadi"), Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
@@ -150,7 +192,7 @@ public class SettingsActivity extends Activity {
                     }
                 });
         if (Build.MANUFACTURER != null && Build.MANUFACTURER.toLowerCase().contains("xiaomi")) {
-            note("Xiaomi/Redmi: Ilova ma'lumotlari → «Avtoishga tushirish»ni yoqing va «Boshqa ruxsatlar» → «Fonda ishlayotganda qalqib chiquvchi oynalarni ko'rsatish»ga ruxsat bering.");
+            note("⟪Xiaomi/Redmi⟫: Ilova ma'lumotlari → «Avtoishga tushirish»ni yoqing va «Boshqa ruxsatlar» → «Fonda ishlayotganda qalqib chiquvchi oynalarni ko'rsatish»ga ruxsat bering.");
         }
 
         // ---------------- ilovalar
@@ -180,7 +222,7 @@ public class SettingsActivity extends Activity {
         note("Masalan 18:00 – 06:00: kechqurundan ertalabgacha. Ikkalasi bir xil bo'lsa — kun bo'yi.");
 
         CheckBox weekend = new CheckBox(this);
-        weekend.setText("Dam olish kunlari (shanba, yakshanba) kun bo'yi nazorat");
+        weekend.setText(L.t("Dam olish kunlari (shanba, yakshanba) kun bo'yi nazorat"));
         weekend.setTextSize(16);
         weekend.setChecked(prefs.weekendAllDay());
         weekend.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
@@ -198,30 +240,34 @@ public class SettingsActivity extends Activity {
         numberRow("❓ Savollar soni", "qCount", prefs.qCount(), "ta", 5, 50);
         numberRow("🎯 O'tish foizi", "passPct", prefs.passPct(), "%", 50, 100);
 
-        final String[] subjKeys = {QuestionGenerator.SUBJECT_MIX, QuestionGenerator.SUBJECT_MATH, QuestionGenerator.SUBJECT_RUS};
-        final String[] subjNames = {"Aralash (matematika + mantiq + rus tili)", "Matematika + mantiq", "Rus tili"};
-        int cur = 0;
-        for (int i = 0; i < subjKeys.length; i++) if (subjKeys[i].equals(prefs.subject())) cur = i;
-        final int curIdx = cur;
-        action("📚 Savollar: " + subjNames[cur], Ui.OPTION, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                new AlertDialog.Builder(SettingsActivity.this)
-                        .setTitle("Savollar turi")
-                        .setSingleChoiceItems(subjNames, curIdx, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int which) {
-                                prefs.putString("subject", subjKeys[which]);
-                                d.dismiss();
-                                build();
-                            }
-                        })
-                        .show();
-            }
-        });
+        action("👧 Bolaning yoshi: " + QuestionGenerator.LEVEL_NAMES[prefs.level() - 1], Ui.BLUE,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        chooseLevel();
+                    }
+                });
+        note(QuestionGenerator.LEVEL_HINTS[prefs.level() - 1]);
+
+        section("5. Savol turlari");
+        check("🔢 Matematika", "useMath", prefs.useMath());
+        check("🧩 Mantiqiy savollar", "useLogic", prefs.useLogic());
+        check("🇷🇺 Rus tili", "useRus", prefs.useRus());
+
+        section("6. Yozuv");
+        action(prefs.cyr() ? "🔤 Yozuv: Kirill  (o'zgartirish uchun bosing)" : "🔤 Yozuv: Lotin  (o'zgartirish uchun bosing)",
+                Ui.OPTION, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        boolean nv = !prefs.cyr();
+                        prefs.putBool("cyr", nv);
+                        L.setCyr(nv);
+                        build();
+                    }
+                });
 
         // ---------------- boshqaruv
-        section("5. Boshqaruv");
+        section("7. Boshqaruv");
         action("🧪 Sinab ko'rish: hozir qulflash", Ui.ORANGE, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -235,7 +281,7 @@ public class SettingsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 prefs.resetPeriod();
-                Toast.makeText(SettingsActivity.this, "Tayyor", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SettingsActivity.this, L.t("Tayyor"), Toast.LENGTH_SHORT).show();
                 build();
             }
         });
@@ -257,9 +303,9 @@ public class SettingsActivity extends Activity {
                 e.setInputType(InputType.TYPE_CLASS_NUMBER);
                 e.setText(String.valueOf(currentValue(key)));
                 new AlertDialog.Builder(SettingsActivity.this)
-                        .setTitle(label + " (" + min + "–" + max + ")")
+                        .setTitle(L.t(label) + " (" + min + "–" + max + ")")
                         .setView(e)
-                        .setPositiveButton("Saqlash", new DialogInterface.OnClickListener() {
+                        .setPositiveButton(L.t("Saqlash"), new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface d, int w) {
                                 int v2;
@@ -273,7 +319,7 @@ public class SettingsActivity extends Activity {
                                 build();
                             }
                         })
-                        .setNegativeButton("Bekor", null)
+                        .setNegativeButton(L.t("Bekor"), null)
                         .show();
             }
         });
@@ -305,21 +351,21 @@ public class SettingsActivity extends Activity {
         box.addView(p1);
         box.addView(p2);
         new AlertDialog.Builder(this)
-                .setTitle("PIN kodni o'zgartirish")
+                .setTitle(L.t("PIN kodni o'zgartirish"))
                 .setView(box)
-                .setPositiveButton("Saqlash", new DialogInterface.OnClickListener() {
+                .setPositiveButton(L.t("Saqlash"), new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         String a = p1.getText().toString();
                         if (a.length() >= 4 && a.equals(p2.getText().toString())) {
                             prefs.setPin(a);
-                            Toast.makeText(SettingsActivity.this, "PIN o'zgartirildi", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(SettingsActivity.this, L.t("PIN o'zgartirildi"), Toast.LENGTH_SHORT).show();
                         } else {
-                            Toast.makeText(SettingsActivity.this, "PIN mos emas yoki 4 raqamdan kam", Toast.LENGTH_LONG).show();
+                            Toast.makeText(SettingsActivity.this, L.t("PIN mos emas yoki 4 raqamdan kam"), Toast.LENGTH_LONG).show();
                         }
                     }
                 })
-                .setNegativeButton("Bekor", null)
+                .setNegativeButton(L.t("Bekor"), null)
                 .show();
     }
 }

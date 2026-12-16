@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Aqlli Ekran</string>
-    <string name="service_name">Aqlli Ekran nazorati</string>
-    <string name="service_desc">Bolalar YouTube, Instagram va boshqa tanlangan ilovalarda belgilangan vaqtdan ortiq qolsa, ilovani qulflaydi va matematika, mantiq yoki rus tili savollarini beradi. Ilova hech qanday ma\'lumotni tashqariga yubormaydi.</string>
+    <string name="app_name">Ақлли Экран</string>
+    <string name="service_name">Ақлли Экран назорати</string>
+    <string name="service_desc">Болалар YouTube, Instagram ва бошқа танланган иловаларда белгиланган вақтдан ортиқ қолса, иловани қулфлайди ва математика, мантиқ ёки рус тили саволларини беради. Илова ҳеч қандай маълумотни ташқарига юбормайди.</string>
 </resources>

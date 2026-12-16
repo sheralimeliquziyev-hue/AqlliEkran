@@ -47,7 +47,13 @@ public class Prefs {
     public int bonusMin() { return sp.getInt("bonusMin", 15); }
     public int qCount() { return sp.getInt("qCount", 20); }
     public int passPct() { return sp.getInt("passPct", 90); }
-    public String subject() { return sp.getString("subject", QuestionGenerator.SUBJECT_MIX); }
+    public int level() { return sp.getInt("level", 2); }
+    public boolean levelChosen() { return sp.getBoolean("levelChosen", false); }
+    public void setLevel(int lv) { sp.edit().putInt("level", lv).putBoolean("levelChosen", true).apply(); }
+    public boolean useMath() { return sp.getBoolean("useMath", true); }
+    public boolean useLogic() { return sp.getBoolean("useLogic", true); }
+    public boolean useRus() { return sp.getBoolean("useRus", true); }
+    public boolean cyr() { return sp.getBoolean("cyr", true); }
 
     public void putInt(String k, int v) { sp.edit().putInt(k, v).apply(); }
     public void putBool(String k, boolean v) { sp.edit().putBoolean(k, v).apply(); }
